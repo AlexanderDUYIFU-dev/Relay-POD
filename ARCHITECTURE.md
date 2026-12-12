@@ -1,2 +1,7 @@
 # Design decision 01 · Tracking a shipment
 Keep the previous Phase 0 proposal's source adapters, UTC event log, idempotent keys, job ledger and separate proof record. Use a bounded local fixture batch instead of a carrier network. Persist inputs before processing and checkpoint each row with its derived event. Serialize processors on the job and shipment rows in PostgreSQL. Serve a single React build and same-origin REST endpoints from Fastify. One process can recover unfinished jobs at boot. Historical plans for Redis, experiments, scraping and compliance tools are outside this demonstration.
+
+## Invariants
+Carrier.code → Shipment(carrierCode, trackingNumber) → IngestionJob → RawCarrierEvent(jobId, position). Shipment → TrackingEvent(shipmentId, sourceId) → original rawId. ProofOfDelivery shares its shipment primary key. See prisma/schema.prisma for indexes. Reads derive status from the entire event set. Sort by instant, then UNKNOWN < LABEL_CREATED < IN_TRANSIT < EXCEPTION < OUT_FOR_DELIVERY < DELIVERED, then ordinal source ID. Last delivery wins, otherwise last known event wins. Display UTC newest first.
+
+The job moves from QUEUED to RUNNING via conditional update. Each transaction serializes writers for one shipment and advances a cursor alongside the normalized write. On failure the job is FAILED and can resume within three attempts. A startup sweep recovers interrupted imports. The process assumes exclusive server ownership. Only the current job row tracks attempts. There is no distributed lease.
