@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum State {
+  LABEL_CREATED
+  IN_TRANSIT
+  EXCEPTION
+  OUT_FOR_DELIVERY
+  DELIVERED
+  UNKNOWN
+}
+
+enum Stage {
+  QUEUED
+  RUNNING
+  FAILED
+  SUCCEEDED
+}
+
+model Carrier {
+  code      String     @id
+  name      String
+  shipments Shipment[]
+}
+
+model Shipment {
+  id             String           @id @default(cuid())
+  carrierCode    String
+  carrier        Carrier          @relation(fields: [carrierCode], references: [code])
+  trackingNumber String
+  jobs           IngestionJob[]
+  events         TrackingEvent[]
+  proof          ProofOfDelivery?
+
+  @@unique([carrierCode, trackingNumber])
+}
+
+model IngestionJob {
+  id         String            @id @default(cuid())
+  shipmentId String
+  shipment   Shipment          @relation(fields: [shipmentId], references: [id])
+  status     Stage             @default(QUEUED)
+  cursor     Int               @default(0)
+  attempts   Int               @default(0)
+  error      String?
+  createdAt  DateTime          @default(now()) @db.Timestamptz(3)
+  raw        RawCarrierEvent[]
+}
+
+model RawCarrierEvent {
+  id       String         @id @default(cuid())
+  jobId    String
+  job      IngestionJob   @relation(fields: [jobId], references: [id])
+  position Int
+  payload  Json
+  event    TrackingEvent?
+
+  @@unique([jobId, position])
+}
+
+model TrackingEvent {
+  id         String          @id @default(cuid())
+  shipmentId String
+  shipment   Shipment        @relation(fields: [shipmentId], references: [id])
+  rawId      String          @unique
+  raw        RawCarrierEvent @relation(fields: [rawId], references: [id])
+  sourceId   String
+  state      State
+  at         DateTime        @db.Timestamptz(3)
+  place      String
+  receipt    String?
+
+  @@unique([shipmentId, sourceId])
+  @@index([shipmentId, at])
+}
+
+model ProofOfDelivery {
+  shipmentId String   @id
+  shipment   Shipment @relation(fields: [shipmentId], references: [id])
+  signedAt   DateTime @db.Timestamptz(3)
+  receipt    String
+  sourceId   String
+}
