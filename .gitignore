@@ -1,0 +1,8 @@
+node_modules/
+.local/
+.env
+dist/
+docs/local-archive/
+test-results/
+*.log
+*.tsbuildinfo

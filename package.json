@@ -1,0 +1,13 @@
+{
+  "name": "parcel-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "init": "prisma generate && prisma migrate deploy && tsx scripts/seed.ts",
+    "start": "tsx src/main.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "test:ui": "playwright test"
+  }
+}
