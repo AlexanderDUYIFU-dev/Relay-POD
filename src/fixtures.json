@@ -1,0 +1,63 @@
+[
+  {
+    "carrierCode": "ARC",
+    "trackingNumber": "ARC-1042",
+    "events": [
+      {
+        "id": "a4",
+        "scan": "OK",
+        "when": "2026-09-18T14:26:00-04:00",
+        "city": "Pittsburgh, US",
+        "receipt": "POD-1042-9C"
+      },
+      {
+        "id": "a2",
+        "scan": "MOVE",
+        "when": "2026-09-17T11:30:00+02:00",
+        "city": "Frankfurt, DE"
+      },
+      {
+        "id": "a1",
+        "scan": "NEW",
+        "when": "2026-09-16T09:40:00+08:00",
+        "city": "Shanghai, CN"
+      },
+      {
+        "id": "a3",
+        "scan": "VAN",
+        "when": "2026-09-18T08:12:00-04:00",
+        "city": "Pittsburgh, US"
+      }
+    ]
+  },
+  {
+    "carrierCode": "TIDE",
+    "trackingNumber": "TIDE-208",
+    "events": [
+      {
+        "key": "b2",
+        "checkpoint": {
+          "code": 5,
+          "unix": 1789621200,
+          "hub": "Osaka, JP"
+        }
+      },
+      {
+        "key": "b1",
+        "checkpoint": {
+          "code": 3,
+          "unix": 1789611700,
+          "hub": "Kobe, JP"
+        }
+      },
+      {
+        "key": "b3",
+        "checkpoint": {
+          "code": 74,
+          "unix": 1789621240,
+          "hub": "Osaka, JP"
+        }
+      }
+    ]
+  }
+]
