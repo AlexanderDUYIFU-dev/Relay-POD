@@ -39,8 +39,11 @@ if(!(Test-Path "$data\PG_VERSION")){
 }
 & "$bin\pg_ctl.exe" -D $data status | Out-Null
 if($LASTEXITCODE){
-  & "$bin\pg_ctl.exe" -D $data -o '-h 127.0.0.1 -p 55438' -l "$PWD\.local\postgres.log" -w start
-  if($LASTEXITCODE){throw 'Check .local/postgres.log'}
+  # Avoid keeping the calling PowerShell output pipe open through postgres.
+  $arguments='-D "{0}" -o "-h 127.0.0.1 -p 55438" -l "{1}" -w start' -f $data,"$PWD\.local\postgres.log"
+  $controller=Start-Process -FilePath "$bin\pg_ctl.exe" -ArgumentList $arguments -WindowStyle Hidden -PassThru
+  $controller.WaitForExit()
+  if($controller.ExitCode){throw 'Check .local/postgres.log'}
 }
 if($Action -eq 'db'){return}
 if($Action -in 'setup','build'){
