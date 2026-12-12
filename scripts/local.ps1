@@ -30,7 +30,11 @@ $line=Get-Content .env | Where-Object {$_ -match '^DATABASE_URL='}
 if($line -notmatch '^DATABASE_URL=postgresql://parcel:([A-Za-z0-9_-]+)@127\.0\.0\.1:55438/postgres$'){throw 'Expected a local parcel URL in .env'}
 $env:DATABASE_URL=$line.Substring(13)
 if(!(Test-Path "$data\PG_VERSION")){
-  $Matches[1] | & "$bin\initdb.exe" -D $data -U parcel -A scram-sha-256 --pwfile=- --locale=C -E UTF8
+  $tempFile=Join-Path $PWD ('.local/'+[guid]::NewGuid().ToString('N'))
+  try {
+    Set-Content -Encoding ascii -LiteralPath $tempFile -Value $Matches[1]
+    & "$bin\initdb.exe" -D $data -U parcel -A scram-sha-256 --pwfile=$tempFile --locale=C -E UTF8
+  } finally {Remove-Item -LiteralPath $tempFile}
   if($LASTEXITCODE){throw 'initdb failed'}
 }
 & "$bin\pg_ctl.exe" -D $data status | Out-Null
